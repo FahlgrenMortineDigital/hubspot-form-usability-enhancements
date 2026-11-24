@@ -3597,7 +3597,7 @@ const HubSpotFormManager = {
   //   - aria-selected on the chosen day and aria-current="date" on today
   //   - focus returns to the input after a day is chosen or Escape is pressed (it otherwise drops to <body>)
   //   - Tab cycles inside the open panel; the panel closes if focus leaves it by other means (it otherwise stays open over later fields)
-  //   - Alt+ArrowDown on the input reopens a dismissed panel
+  //   - Enter or Alt+ArrowDown on the input reopens a dismissed panel; Tab/Shift+Tab on the input with the panel closed moves to the adjacent field
   setupDatePickerAccessibility(formContainer, cleanup) {
     const signal = cleanup.abortController.signal;
     const PICKER = ".hsfc-DatePickerField";
@@ -3646,6 +3646,24 @@ const HubSpotFormManager = {
         input.setAttribute("aria-haspopup", "dialog");
         input.setAttribute("aria-expanded", "true");
         input.setAttribute("aria-controls", panel.id);
+      }
+
+      // HubSpot moves focus into the day grid when the picker opens (Chrome,
+      // Firefox, Edge). Safari leaves it on the field, so a keyboard user would
+      // have an open picker they cannot reach. When the picker was opened from
+      // the keyboard and focus is still on the field after HubSpot has had its
+      // turn, move it into the picker. A mouse open is left as HubSpot has it.
+      if (!lastInputWasPointer) {
+        setTimeout(() => {
+          if (picker === panel && input && document.activeElement === input) {
+            const into =
+              panel.querySelector('.rdp-day_button[tabindex="0"]') ||
+              tabStops(panel)[0];
+            if (into) {
+              into.focus();
+            }
+          }
+        }, 150);
       }
 
       // Keep Tab inside the open panel (dialog pattern). Focus is moved explicitly
@@ -3768,23 +3786,84 @@ const HubSpotFormManager = {
       { capture: true, signal },
     );
 
-    // Alt+ArrowDown on the input reopens a panel that was dismissed with Escape.
-    // Plain ArrowUp/ArrowDown belong to HubSpot's date mask (it steps the segment),
-    // so only the Alt chord is claimed, and it is stopped before HubSpot sees it.
+    // Safari does not open HubSpot's picker when the date field takes focus from
+    // the keyboard (a click opens it). If focus arrives by keyboard and the picker
+    // has not opened a moment later, open it the way a click does. Where HubSpot
+    // already opened it, this finds the picker present and does nothing.
+    let lastInputWasPointer = false;
+    window.addEventListener(
+      "pointerdown",
+      () => {
+        lastInputWasPointer = true;
+      },
+      { capture: true, signal },
+    );
+    window.addEventListener(
+      "keydown",
+      () => {
+        lastInputWasPointer = false;
+      },
+      { capture: true, signal },
+    );
+    // Opens HubSpot's picker from a script. In Safari a bare blur()/focus() does
+    // not open it; a pointer event ahead of the focus does (that is what a click
+    // supplies), so send one to the window first.
+    const openPicker = (field) => {
+      window.dispatchEvent(
+        new PointerEvent("pointerdown", {
+          bubbles: true,
+          cancelable: true,
+          pointerType: "mouse",
+          isPrimary: true,
+        }),
+      );
+      field.blur();
+      field.focus();
+      lastInputWasPointer = false;
+    };
+    window.addEventListener(
+      "focusin",
+      (event) => {
+        const field = event.target;
+        if (
+          suppressOpenOnFocus ||
+          lastInputWasPointer ||
+          !field?.matches?.(INPUT) ||
+          !formContainer.contains(field)
+        ) {
+          return;
+        }
+        setTimeout(() => {
+          if (
+            document.activeElement === field &&
+            !formContainer.querySelector(PICKER)
+          ) {
+            openPicker(field);
+          }
+        }, 200);
+      },
+      { capture: true, signal },
+    );
+
+    // Keyboard model for the date field (confirmed with QC):
+    //   Tab into the field opens the picker (HubSpot opens it on focus)
+    //   Escape closes it and returns focus to the field
+    //   Enter, or Alt+ArrowDown, on the field reopens it
+    //   Tab / Shift+Tab on the field with the picker closed goes to the next / previous field
+    // HubSpot's date mask would otherwise use Tab and Shift+Tab to step between
+    // month, day and year. Typing the digits straight through still fills all
+    // three, so these keys are stopped before the mask sees them. Plain
+    // ArrowUp/ArrowDown stay with the mask (they step the segment).
     formContainer.addEventListener(
       "keydown",
       (event) => {
         const target = event.target;
-        // Alt+ArrowDown on the input while the panel is open moves focus into it.
-        // Tab is not used: HubSpot's date mask uses Tab and Shift+Tab to step
-        // between the month, day and year segments, and Safari's native Tab order
-        // skips the panel's buttons, so there is no reliable way in by Tab.
-        if (
-          event.key === "ArrowDown" &&
-          event.altKey &&
-          picker &&
-          target === input
-        ) {
+        if (!target?.matches?.(INPUT)) {
+          return;
+        }
+        const ownsOpenPicker = !!picker && target === input;
+        const plain = !event.altKey && !event.ctrlKey && !event.metaKey;
+        const enterPicker = () => {
           const stops = tabStops(picker);
           const into =
             picker.querySelector('.rdp-day_button[tabindex="0"]') || stops[0];
@@ -3793,18 +3872,34 @@ const HubSpotFormManager = {
             event.stopPropagation();
             into.focus();
           }
-          return;
-        }
-        if (
-          event.key === "ArrowDown" &&
-          event.altKey &&
-          target?.matches?.(INPUT) &&
-          !formContainer.querySelector(PICKER)
-        ) {
+        };
+        const reopen = () => {
           event.preventDefault();
           event.stopPropagation();
-          target.blur();
-          target.focus();
+          openPicker(target);
+        };
+
+        if (event.key === "Tab" && plain) {
+          if (ownsOpenPicker && !event.shiftKey) {
+            // Focus stayed on the field with the picker open: Tab goes into it.
+            enterPicker();
+            return;
+          }
+          // Picker closed (or Shift+Tab): keep the mask from taking the key so the
+          // browser moves focus to the adjacent field.
+          event.stopPropagation();
+          return;
+        }
+        if (event.key === "Enter" && plain && !event.shiftKey && !ownsOpenPicker) {
+          reopen();
+          return;
+        }
+        if (event.key === "ArrowDown" && event.altKey) {
+          if (ownsOpenPicker) {
+            enterPicker();
+          } else {
+            reopen();
+          }
         }
       },
       { capture: true, signal },
