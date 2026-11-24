@@ -3648,36 +3648,31 @@ const HubSpotFormManager = {
         input.setAttribute("aria-controls", panel.id);
       }
 
-      // Keep Tab inside the open panel (dialog pattern). The day grid is the last
-      // tab stop, so without this Tab from the grid leaves the panel and closes it.
-      // Escape, or choosing a date, is how the panel is left.
+      // Keep Tab inside the open panel (dialog pattern). Focus is moved explicitly
+      // instead of leaning on the browser's Tab order: Safari's default skips
+      // buttons, so its native order inside the panel differs from Chromium's and
+      // Tab from the year select left the page. Escape, or choosing a date, is how
+      // the panel is left.
       panel.addEventListener(
         "keydown",
         (event) => {
           if (event.key !== "Tab") {
             return;
           }
-          const stops = Array.from(
-            panel.querySelectorAll("button, select, [tabindex]"),
-          ).filter(
-            (el) =>
-              !el.disabled &&
-              el.tabIndex >= 0 &&
-              !el.closest('[aria-hidden="true"], [inert]') &&
-              getComputedStyle(el).visibility !== "hidden",
-          );
+          const stops = tabStops(panel);
           if (!stops.length) {
             return;
           }
-          const first = stops[0];
-          const last = stops[stops.length - 1];
-          if (event.shiftKey && document.activeElement === first) {
-            event.preventDefault();
-            last.focus();
-          } else if (!event.shiftKey && document.activeElement === last) {
-            event.preventDefault();
-            first.focus();
-          }
+          const at = stops.indexOf(document.activeElement);
+          const step = event.shiftKey ? -1 : 1;
+          const to =
+            at === -1
+              ? event.shiftKey
+                ? stops.length - 1
+                : 0
+              : (at + step + stops.length) % stops.length;
+          event.preventDefault();
+          stops[to].focus();
         },
         { signal },
       );
@@ -3704,6 +3699,17 @@ const HubSpotFormManager = {
         { signal },
       );
     };
+
+    // Focusable controls in the panel, in DOM order. Skips the outgoing-month clone
+    // that react-day-picker keeps until its animation ends.
+    const tabStops = (panel) =>
+      Array.from(panel.querySelectorAll("button, select, [tabindex]")).filter(
+        (el) =>
+          !el.disabled &&
+          el.tabIndex >= 0 &&
+          !el.closest('[aria-hidden="true"], [inert]') &&
+          getComputedStyle(el).visibility !== "hidden",
+      );
 
     const onClose = () => {
       if (input) {
@@ -3769,6 +3775,26 @@ const HubSpotFormManager = {
       "keydown",
       (event) => {
         const target = event.target;
+        // Alt+ArrowDown on the input while the panel is open moves focus into it.
+        // Tab is not used: HubSpot's date mask uses Tab and Shift+Tab to step
+        // between the month, day and year segments, and Safari's native Tab order
+        // skips the panel's buttons, so there is no reliable way in by Tab.
+        if (
+          event.key === "ArrowDown" &&
+          event.altKey &&
+          picker &&
+          target === input
+        ) {
+          const stops = tabStops(picker);
+          const into =
+            picker.querySelector('.rdp-day_button[tabindex="0"]') || stops[0];
+          if (into) {
+            event.preventDefault();
+            event.stopPropagation();
+            into.focus();
+          }
+          return;
+        }
         if (
           event.key === "ArrowDown" &&
           event.altKey &&

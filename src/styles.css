@@ -347,7 +347,7 @@ div[data-hsfc-id=Renderer] {
       }
 
       /* Basic Input Elements */
-      & input[type=text], & input[type=email], & input[type=tel], & select, & textarea, & .hsfc-DropdownInput input[type=button] {
+      & input[type=text], & input[type=email], & input[type=tel], & input[type=date], & select, & textarea, & .hsfc-DropdownInput input[type=button] {
         box-sizing:border-box; display:block; text-align:left; padding:0.5rem 1rem; border:1px solid var(--color-hs-form-field-border); font-size:var(--font-hs-form-size); color:var(--color-hs-form-field-text); border-radius:var(--radius-hs-form-field, 0.25rem); background-color:var(--color-hs-form-field-bg); transition-property:border-color,background-color,color; transition-duration:200ms;
         &::placeholder { color:var(--color-hs-form-placeholder-text); }
       }
@@ -430,6 +430,15 @@ div[data-hsfc-id=Renderer] {
       }
       & .hsfc-DropdownInput, & .hsfc-EmailInput, & .hsfc-FileInput, & .hsfc-PhoneInput, & .hsfc-Select, & .hsfc-TextareaInput, & .hsfc-TextInput {
         display:flex; flex-direction:row; position:relative; width:100%; color:var(--color-hs-form-field-text);
+      }
+      /* Native date input (HubSpot serves type="date" on touch devices). It shares the text-input rule above for
+         border, background and padding. iOS draws its own gray strip unless appearance is removed, and WebKit then
+         sizes an empty date input to its content, so fill the flex row explicitly. */
+      & .hsfc-NativeDateInput__input {
+        appearance:none; -webkit-appearance:none; font-family:inherit; line-height:inherit;
+        flex:1 1 auto; width:100%; min-width:0; box-sizing:border-box;
+        &::-webkit-date-and-time-value { text-align:left; min-height:1.2em; }
+        &::-webkit-datetime-edit, &::-webkit-datetime-edit-fields-wrapper { padding:0; }
       }
 
       /* Checkbox and Radio Field Styles */
@@ -762,7 +771,7 @@ div[data-hsfc-id=Renderer] {
     & form {
       color:var(--color-hs-form-reverse-text);
       & .hsfc-Row {
-        & input[type=text], & input[type=email], & input[type=tel], & select, & textarea, & .hsfc-DropdownInput input[type=button] {
+        & input[type=text], & input[type=email], & input[type=tel], & input[type=date], & select, & textarea, & .hsfc-DropdownInput input[type=button] {
           background-color:var(--color-hs-form-reverse-field-bg);
         }
         & input[type=checkbox], & input[type=radio] {
@@ -932,7 +941,7 @@ div[data-hsfc-id=Renderer] {
 @media (prefers-contrast:high) {
   div[data-hsfc-id=Renderer] form {
     & .hsfc-Row {
-      & input[type=text], & input[type=email], & input[type=tel], & select, & textarea, & .hsfc-DropdownInput input[type=button] {
+      & input[type=text], & input[type=email], & input[type=tel], & input[type=date], & select, & textarea, & .hsfc-DropdownInput input[type=button] {
         border-width:2px;
       }
       & .hsfc-ErrorAlert {
