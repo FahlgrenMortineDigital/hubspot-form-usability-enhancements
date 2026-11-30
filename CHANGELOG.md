@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-11-30
+
+### Added
+
+- **Date field keyboard model** — Tab into the field opens the picker. Escape closes it and returns focus to the field. Enter or Alt+ArrowDown on the field reopens it. Tab and Shift+Tab on the field with the picker closed move to the next and previous field. Plain ArrowUp and ArrowDown still step the date segment.
+- **Native date input styling** — HubSpot serves `type="date"` on touch devices. It now shares the text-input border, background and padding, including reverse forms and high-contrast mode. `appearance` is removed so iOS no longer draws its gray strip, and the input fills its row in WebKit. Mobile devices retain mobile-native date pickers that are unaffected by this plugin.
+
+### Changed
+
+- **Tab no longer steps month, day and year** in the date field. The key is stopped before HubSpot's date mask sees it. Typing the digits straight through still fills all three segments.
+- **Tab inside the open picker** moves focus explicitly instead of relying on the browser's Tab order. The Safari keyboard sequence does not, and cannot, match that of Chrome. 
+
+### Fixed
+
+- **Safari date picker** — Safari does not open the picker when the field takes focus from the keyboard, and leaves focus on the field when it does open. The picker now opens on keyboard focus, and focus moves into the day grid.
+- **Safari Tab order in the picker** — Tab from the year select no longer leaves the page.
+
 ## [1.4.0] - 2026-11-23
 
 ### Added
@@ -103,7 +120,8 @@ Changes accumulated across the 1.1.0 through 1.3.1 releases. They were not itemi
 - Basic HubSpot form detection and enhancement
 - Character limit enforcement
 
-[Unreleased]: https://github.com/FahlgrenMortineDigital/hubspot-form-usability-enhancements/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/FahlgrenMortineDigital/hubspot-form-usability-enhancements/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/FahlgrenMortineDigital/hubspot-form-usability-enhancements/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/FahlgrenMortineDigital/hubspot-form-usability-enhancements/compare/v1.3.1...v1.4.0
 [1.0.1]: https://github.com/FahlgrenMortineDigital/hubspot-form-usability-enhancements/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/FahlgrenMortineDigital/hubspot-form-usability-enhancements/compare/v0.1.0-alpha.1...v1.0.0
