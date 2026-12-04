@@ -1795,11 +1795,8 @@ const HubSpotFormValidator = {
         this.getFieldLabel(field) ||
         `Field "${field.name || field.id || "unknown"}"`;
 
-      // Check email format validation
-      if (
-        field.type === "email" ||
-        field.name?.toLowerCase().includes("email")
-      ) {
+      // Check email format validation (input type only; never the field name)
+      if (field.type === "email") {
         if (!this.isValidEmail(field.value)) {
           const customMessage = ErrorMessageConfig.getMessage('email');
           const errorMessage = customMessage || "must be formatted correctly";
@@ -1841,10 +1838,11 @@ const HubSpotFormValidator = {
         continue;
       }
 
-      // Only check email fields as commonly required
+      // Only check email fields as commonly required (input type only; never the field name)
+      // HubSpot marks required inputs with aria-required, not the required attribute
       if (
-        field.type === "email" ||
-        field.name?.toLowerCase().includes("email")
+        field.type === "email" &&
+        (field.required || field.getAttribute("aria-required") === "true")
       ) {
         const fieldLabel =
           this.getFieldLabel(field) ||
@@ -1889,7 +1887,7 @@ const HubSpotFormValidator = {
       }
 
       const fieldContainer = field.closest(
-        ".hs-form-field, .hsfc-FormField, [data-hsfc-id*='Field']",
+        ".hs-form-field, .hsfc-FormField, [data-hsfc-id$='Field'], [data-hsfc-id$='FieldGroup']",
       );
 
       if (fieldContainer) {
