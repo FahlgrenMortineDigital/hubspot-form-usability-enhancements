@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Checkbox with "email" in its name** no longer fails email validation, gets a required error, or receives forced blur events. Email checks now key on `input[type="email"]` only. The format check, the required check and the force-blur no longer match on field names.
+- **Required email check** now applies only to email inputs marked required (`required` or `aria-required="true"`). An empty optional email field no longer adds a required error.
+- **Error summary order** — a standalone checkbox (for example "Send Me Email") was sorted after later fields. The sort anchor matched the checkbox's own label element, which is outside the field list. It now matches the field wrapper.
+- **File extension check** — a file with no extension (named `pdf`, `.pdf` or `report.`) passed the allowed-types check. It is now rejected. All three extension checks share one helper, `FileUploadValidator.getFileExtension`.
+- **Pattern check** now requires the whole value to match, as the HTML `pattern` attribute does. Date inputs (`.hsfc-DateInput`) are skipped.
+
+### Changed
+
+- **File error fallback messages** no longer include the user's filename. The fallbacks run only when `fileSize` or `fileType` messages are overridden with an empty string.
+
 ## [1.5.0] - 2026-11-30
 
 ### Added

@@ -809,18 +809,18 @@ const FileUploadValidator = {
         errorDetails.push({
           type: "fileSize",
           message: ErrorMessageConfig.getMessage('fileSize', { maxSize: this.formatFileSize(this.maxFileSize) }) ||
-            `File "${file.name}" size exceeds ${this.formatFileSize(this.maxFileSize)} limit`,
+            `File size exceeds ${this.formatFileSize(this.maxFileSize)} limit`,
         });
       }
 
       // Check file extension
-      const extension = file.name.split(".").pop().toLowerCase();
+      const extension = this.getFileExtension(file.name);
       if (!this.allowedExtensions.includes(extension)) {
         errorDetails.push({
           type: "fileType",
           message: ErrorMessageConfig.getMessage('fileType', {
             allowedTypes: this.allowedExtensions.map((ext) => "." + ext).join(", "),
-          }) || `File "${file.name}" type ".${extension}" is not allowed.`,
+          }) || `File type ${extension ? "." + extension : "(no extension)"} is not allowed.`,
         });
       }
     }
@@ -828,6 +828,16 @@ const FileUploadValidator = {
     const errors = errorDetails.map((errorDetail) => errorDetail.message);
 
     return { valid: errors.length === 0, errors, errorDetails };
+  },
+
+  // Extension after the last dot, lowercased. Returns "" when the name has no
+  // extension (no dot, leading dot only, or trailing dot), so a file literally
+  // named "pdf" is never treated as a .pdf.
+  getFileExtension(name) {
+    const base = String(name || "");
+    const dot = base.lastIndexOf(".");
+    if (dot <= 0 || dot === base.length - 1) return "";
+    return base.slice(dot + 1).toLowerCase();
   },
 
   // Format file size for display
@@ -883,7 +893,7 @@ const FileUploadValidator = {
 
     const acceptedFiles = accumulated
       .filter((file) => {
-        const extension = file.name.split(".").pop().toLowerCase();
+        const extension = this.getFileExtension(file.name);
         return file.size <= this.maxFileSize && this.allowedExtensions.includes(extension);
       })
       .map((file) => file.name);
@@ -1030,14 +1040,14 @@ const FileUploadValidator = {
 
         for (const file of incoming) {
           if (existing.some(f => f.name === file.name)) continue;
-          const ext = file.name.split('.').pop().toLowerCase();
+          const ext = this.getFileExtension(file.name);
           let fileValid = true;
           if (file.size > this.maxFileSize) {
-            errorDetails.push({ type: 'fileSize', message: ErrorMessageConfig.getMessage('fileSize', { maxSize: this.formatFileSize(this.maxFileSize) }) || `"${file.name}" exceeds ${this.formatFileSize(this.maxFileSize)}` });
+            errorDetails.push({ type: 'fileSize', message: ErrorMessageConfig.getMessage('fileSize', { maxSize: this.formatFileSize(this.maxFileSize) }) || `File exceeds ${this.formatFileSize(this.maxFileSize)}` });
             fileValid = false;
           }
           if (!this.allowedExtensions.includes(ext)) {
-            errorDetails.push({ type: 'fileType', message: ErrorMessageConfig.getMessage('fileType', { allowedTypes: this.allowedExtensions.map(e => '.' + e).join(', ') }) || `"${file.name}" type not allowed` });
+            errorDetails.push({ type: 'fileType', message: ErrorMessageConfig.getMessage('fileType', { allowedTypes: this.allowedExtensions.map(e => '.' + e).join(', ') }) || `File type not allowed` });
             fileValid = false;
           }
           if (fileValid) validIncoming.push(file);
@@ -1803,10 +1813,19 @@ const HubSpotFormValidator = {
           formatError = `<span class="customValidationErrorLabel">${fieldLabel}</span> <span class="customValidationErrorText">${errorMessage}</span>`;
         }
       }
-      // Check fields with pattern attribute
-      else if (field.hasAttribute("pattern")) {
+      // Check fields with pattern attribute. Date inputs are skipped: HubSpot's
+      // date mask shows separators that its own [0-9]* pattern never matched whole.
+      else if (
+        field.hasAttribute("pattern") &&
+        !field.classList?.contains("hsfc-DateInput")
+      ) {
         try {
-          if (!field.value.match(new RegExp(field.pattern))) {
+          // Full-value match, as the HTML pattern attribute requires. The browser
+          // computes it natively; the anchored regex is the fallback.
+          const patternMismatch = field.validity
+            ? field.validity.patternMismatch
+            : !new RegExp(`^(?:${field.pattern})$`).test(field.value);
+          if (patternMismatch) {
             const customMessage = ErrorMessageConfig.getMessage('pattern');
             const errorMessage = customMessage || "must be formatted correctly";
             formatError = `<span class="customValidationErrorLabel">${fieldLabel}</span> <span class="customValidationErrorText">${errorMessage}</span>`;

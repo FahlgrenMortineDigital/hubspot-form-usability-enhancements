@@ -116,6 +116,20 @@ init({
 });
 ```
 
+### Validation rules
+
+The package decides which validation applies from the field's structure, not its name or label. A field called `email_signup__newsletter` is not an email field.
+
+| Check | Applies to | Rule |
+| --- | --- | --- |
+| Email format | `input[type="email"]` with a value | Must pass the email format check. A checkbox, radio or text field with "email" in its name is not checked. |
+| Required email | Empty `input[type="email"]` that is marked required (`required` or `aria-required="true"`) | Adds a required error to the summary. An empty optional email field adds none. |
+| Pattern | Any non-date input with a `pattern` attribute and a value | The whole value must match, as the HTML `pattern` attribute requires. `\d{5}` accepts `12345` and rejects `abc12345xyz`. |
+| Date inputs | `.hsfc-DateInput` | Skipped by the pattern check. HubSpot's date mask shows separators that its own `[0-9]*` pattern never matched in full. The package does not validate date ranges. Set date constraints in HubSpot. |
+| File extension | File inputs | Read from the text after the last dot, lowercased. A name with no extension (`pdf`, `.pdf`, `report.`) has none and is rejected. |
+
+The package adds no configuration options for these rules. Existing options (`allowedExtensions`, `maxFileSize`, `errorMessages`) work as before.
+
 ### Precedence and defaults
 
 - Site or app config overrides package defaults.
@@ -662,6 +676,7 @@ Remove HubSpot's default form styles.
 #### `FileUploadValidator`
 
 - `validateFile(fileInput)`
+- `getFileExtension(name)` returns the lowercased text after the last dot, or `""` when the name has no extension
 - `formatFileSize(bytes)`
 - `setup(formContainer)`
 
@@ -694,6 +709,10 @@ You cannot rely on browser-side file type or size checks to prevent malicious or
 3. **Informing users** — If your use case requires strict control over what is uploaded, consider whether a HubSpot form file field is the right tool, or whether you need a custom backend upload endpoint with server-side validation.
 
 ### What this package does control
+
+The package checks the extension from the filename only. It does not read file contents, so a file renamed to `report.pdf` passes. Only server-side scanning catches that.
+
+If you override `errorMessages.fileSize` or `errorMessages.fileType` with an empty string, the package falls back to a built-in message. The fallback never includes the user's filename, because filenames are user-controlled text.
 
 When this package rejects a file (wrong extension or size), it:
 
