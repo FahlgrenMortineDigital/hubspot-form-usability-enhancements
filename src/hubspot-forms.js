@@ -3069,11 +3069,8 @@ const HubSpotFormManager = {
         field.dispatchEvent(new Event("keyup", { bubbles: true }));
       }
 
-      // For email fields, trigger validation even if they have content
-      if (
-        field.type === "email" ||
-        field.name?.toLowerCase().includes("email")
-      ) {
+      // For email fields, trigger validation even if they have content (input type only; never the field name)
+      if (field.type === "email") {
         field.focus();
         field.blur();
         field.dispatchEvent(new Event("change", { bubbles: true }));
