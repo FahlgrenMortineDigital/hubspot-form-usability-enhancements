@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-07
+
 ### Fixed
 
 - **Checkbox with "email" in its name** no longer fails email validation, gets a required error, or receives forced blur events. Email checks now key on `input[type="email"]` only. The format check, the required check and the force-blur no longer match on field names.
@@ -132,7 +134,8 @@ Changes accumulated across the 1.1.0 through 1.3.1 releases. They were not itemi
 - Basic HubSpot form detection and enhancement
 - Character limit enforcement
 
-[Unreleased]: https://github.com/FahlgrenMortineDigital/hubspot-form-usability-enhancements/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/FahlgrenMortineDigital/hubspot-form-usability-enhancements/compare/v1.5.1...HEAD
+[1.5.1]: https://github.com/FahlgrenMortineDigital/hubspot-form-usability-enhancements/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/FahlgrenMortineDigital/hubspot-form-usability-enhancements/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/FahlgrenMortineDigital/hubspot-form-usability-enhancements/compare/v1.3.1...v1.4.0
 [1.0.1]: https://github.com/FahlgrenMortineDigital/hubspot-form-usability-enhancements/compare/v1.0.0...v1.0.1
