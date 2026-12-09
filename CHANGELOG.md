@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-09
+
+### Added
+
+- **`--display-hs-form-error-icon`** turns the error icons on or off. Set it to `none` to hide the icon before inline field errors (`.hsfc-ErrorAlert`) and in the error summary box (`.hsfc-CustomValidationError`). The default is `inline-block`. It is a single switch for both. Reverse forms follow it.
+
+### Changed
+
+- **Default error messages no longer start with an emoji.** All 16 defaults that had one now read as plain text. `selectionLimit` never had one. Keys and placeholders are unchanged. `email` and `pattern` now read "must be formatted correctly" in lowercase. If you relied on the emojis, set them through `errorMessages` or `window.HUBSPOT_FORMS_ERROR_MESSAGES`.
+
 ## [1.5.1] - 2026-12-07
 
 ### Fixed
@@ -134,7 +144,8 @@ Changes accumulated across the 1.1.0 through 1.3.1 releases. They were not itemi
 - Basic HubSpot form detection and enhancement
 - Character limit enforcement
 
-[Unreleased]: https://github.com/FahlgrenMortineDigital/hubspot-form-usability-enhancements/compare/v1.5.1...HEAD
+[Unreleased]: https://github.com/FahlgrenMortineDigital/hubspot-form-usability-enhancements/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/FahlgrenMortineDigital/hubspot-form-usability-enhancements/compare/v1.5.1...v1.6.0
 [1.5.1]: https://github.com/FahlgrenMortineDigital/hubspot-form-usability-enhancements/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/FahlgrenMortineDigital/hubspot-form-usability-enhancements/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/FahlgrenMortineDigital/hubspot-form-usability-enhancements/compare/v1.3.1...v1.4.0

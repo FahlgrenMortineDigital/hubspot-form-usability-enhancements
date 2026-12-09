@@ -201,6 +201,9 @@
      Cascades from: error, warning, success (and their -lt/-dk variants)
      ========================================================================== */
 
+  /* Error icons: set to none to hide them (inline errors and summary box) */
+  /* --display-hs-form-error-icon: inline-block; */
+
   /* Required field indicator */
   /* --color-hs-form-required-indicator: var(--color-hs-form-error); */
 

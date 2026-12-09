@@ -149,6 +149,10 @@ setTimeout(async () => {
 }, 500);
 ```
 
+## Default error messages
+
+Defaults are plain text. They carry no emoji. Override any key with `errorMessages` or `window.HUBSPOT_FORMS_ERROR_MESSAGES`. Your messages replace the defaults. Add an emoji there if you want one.
+
 ## Error message placeholders
 
 - characterLimit supports limit, overBy, plural
@@ -158,6 +162,18 @@ setTimeout(async () => {
 ## Styling
 
 Override root-level CSS variables in your app stylesheet. See theme-template.css for the full variable list.
+
+### Error icons
+
+Error messages and the error summary box show an icon. Turn both off with one variable:
+
+```css
+:root {
+  --display-hs-form-error-icon: none;
+}
+```
+
+The default is `inline-block`. The variable covers inline field errors, the summary box and reverse forms. It cannot hide one without the other.
 
 For dark sections, wrap the form in hs-form-reverse.
 

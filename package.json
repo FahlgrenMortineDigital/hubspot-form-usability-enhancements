@@ -1,6 +1,6 @@
 {
   "name": "@fahlgren-mortine/hubspot-form-usability-enhancements",
-  "version": "1.5.1",
+  "version": "1.6.0",
   "type": "module",
   "description": "Enhanced HubSpot form usability, accessibility, validation and styling",
   "main": "./dist/index.js",
